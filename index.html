@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>FUTPREV · Previdência para jogadores</title>
+    <!-- Fontes e ícones -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f4f7fb;
+            color: #152b42;
+            line-height: 1.5;
+            scroll-behavior: smooth;
+        }
+
+        /* barra de progresso da leitura */
+        #progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #1e5f8e, #00a88f);
+            width: 0%;
+            z-index: 1000;
+            transition: width 0.1s ease;
+            box-shadow: 0 2px 8px rgba(0,80,100,0.2);
+        }
+
+        /* ========= HEADER com HAMBURGER ========= */
+        .site-header {
+            background: rgba(255,255,255,0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 6px 18px rgba(0,20,40,0.05);
+            padding: 0.8rem 5%;
+            position: sticky;
+            top: 0;
+            z-index: 900;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(0,90,120,0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 700;
+            font-size: 1.8rem;
+            letter-spacing: -0.02em;
+        }
+        .logo i {
+            color: #1e5f8e;
+            font-size: 2.2rem;
+        }
+        .logo span {
+            background: linear-gradient(145deg, #0f3b5c, #1b6b8f);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* --- menu desktop (indicador numérico) --- */
+        .nav-indicator {
+            display: flex;
+            gap: 0.25rem;
+            list-style: none;
+            background: rgba(230,242,250,0.6);
+            padding: 0.5rem 1rem;
+            border-radius: 60px;
+            backdrop-filter: blur(4px);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .nav-indicator li {
+            padding: 0.3rem 0.9rem;
+            border-radius: 30px;
+            transition: 0.2s;
+            cursor: pointer;
+            color: #1d4e6b;
+        }
+        .nav-indicator li.active {
+            background: #1e5f8e;
+            color: white;
+            box-shadow: 0 4px 8px rgba(0,80,100,0.3);
+        }
+
+        /* --- hamburger button (mobile) --- */
+        .hamburger-btn {
+            display: none;
+            background: none;
+            border: none;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background-color: #e8f0f7;
+            color: #0f3b5c;
+            font-size: 1.8rem;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+            z-index: 1001;
+        }
+        .hamburger-btn:hover {
+            background-color: #cde3f0;
+        }
+
+        /* --- menu mobile overlay --- */
+        .mobile-menu {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 280px;
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: -10px 0 30px rgba(0, 30, 50, 0.15);
+            z-index: 2000;
+            transition: right 0.4s cubic-bezier(0.2, 0.9, 0.3, 1);
+            padding: 2rem 1.5rem;
+            border-left: 1px solid rgba(0,128,128,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+        .mobile-menu.open {
+            right: 0;
+        }
+
+        .mobile-menu-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+            border-bottom: 1px solid #cde0e9;
+            padding-bottom: 1rem;
+        }
+        .mobile-menu-header span {
+            font-weight: 700;
+            font-size: 1.6rem;
+            color: #0a3144;
+        }
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 2.2rem;
+            color: #1b6b8f;
+            cursor: pointer;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+        .close-btn:hover {
+            background: #e2f0f5;
+        }
+
+        .mobile-nav-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .mobile-nav-list li {
+            padding: 1rem 1.2rem;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #1d4e6b;
+            border-radius: 28px;
+            transition: 0.2s;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .mobile-nav-list li i {
+            width: 30px;
+            color: #018786;
+            font-size: 1.3rem;
+        }
+        .mobile-nav-list li.active {
+            background: #1e5f8e;
+            color: white;
+        }
+        .mobile-nav-list li.active i {
+            color: white;
+        }
+
+        .mobile-overlay-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,40,55,0.3);
+            backdrop-filter: blur(3px);
+            z-index: 1999;
+            opacity: 0;
+            visibility: hidden;
+            transition: 0.3s;
+        }
+        .mobile-overlay-bg.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        main {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 1.5rem 5% 4rem;
+        }
+
+        /* cada bloco de rolagem = painel */
+        .section-panel {
+            margin: 3rem 0 5rem;
+            scroll-margin-top: 5rem;
+            opacity: 0;
+            transform: translateY(25px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        .section-panel.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid rgba(26, 115, 160, 0.2);
+            padding-bottom: 0.75rem;
+        }
+        .panel-header i {
+            font-size: 2.2rem;
+            color: #0f4c6b;
+            background: rgba(0,160,140,0.1);
+            padding: 0.7rem;
+            border-radius: 20px;
+        }
+        .panel-header h2 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #0a3144;
+        }
+        .panel-header h2 small {
+            font-size: 1rem;
+            font-weight: 400;
+            color: #3f6b89;
+            margin-left: 0.8rem;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .stat-card, .info-card, .image-card {
+            background: rgba(255,255,255,0.8);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 32px;
+            padding: 1.8rem 1.5rem;
+            box-shadow: 0 20px 35px -8px rgba(0,65,90,0.1), 0 0 0 1px rgba(255,255,255,0.6) inset;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 1px solid rgba(255,255,255,0.7);
+        }
+        .stat-card:hover, .info-card:hover, .image-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 28px 40px -12px rgba(0,90,120,0.2), 0 0 0 1px white inset;
+        }
+
+        .big-number {
+            font-size: 3.2rem;
+            font-weight: 800;
+            line-height: 1;
+            background: linear-gradient(125deg, #0e4b6e, #197b5e);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.2rem;
+        }
+
+        .stat-label {
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: #255e7a;
+        }
+
+        .chip-list {
+            list-style: none;
+            margin: 1rem 0;
+        }
+        .chip-list li {
+            padding: 0.45rem 0;
+            border-bottom: 1px dashed rgba(0,100,110,0.1);
+            display: flex;
+            gap: 0.8rem;
+            align-items: baseline;
+        }
+        .chip-list li i {
+            color: #018786;
+            width: 1.4rem;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            border-radius: 24px;
+            background: rgba(255,255,255,0.4);
+            backdrop-filter: blur(4px);
+            padding: 0.5rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.02);
+        }
+        th {
+            background: #e3f0f7;
+            color: #10455f;
+            font-weight: 600;
+            padding: 0.9rem 0.5rem;
+        }
+        td {
+            padding: 0.7rem 0.5rem;
+            border-bottom: 1px solid #e9f0f5;
+        }
+
+        .gradient-badge {
+            background: linear-gradient(115deg, #0a3348, #1d705e);
+            color: white;
+            padding: 0.35rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: inline-block;
+        }
+
+        .footnote {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: #3a5d72;
+        }
+
+        .site-footer {
+            background: #0e293b;
+            color: #c3deed;
+            padding: 2rem 5%;
+            text-align: center;
+            border-radius: 40px 40px 0 0;
+            margin-top: 5rem;
+        }
+
+        .data-highlight {
+            background: rgba(1, 135, 134, 0.03);
+            border-left: 5px solid #018786;
+            padding: 1.2rem 2rem;
+            border-radius: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        /* estilos para imagens */
+        .image-card {
+            padding: 0;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .image-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 32px 32px 0 0;
+            transition: transform 0.5s;
+        }
+        .image-card:hover img {
+            transform: scale(1.02);
+        }
+        .image-caption {
+            padding: 1.5rem;
+            font-weight: 500;
+            background: rgba(255,255,255,0.5);
+            backdrop-filter: blur(4px);
+        }
+        .dual-image {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .mini-img {
+            border-radius: 24px;
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.05);
+        }
+
+        /* RESPONSIVIDADE: hamburger aparece */
+        @media (max-width: 800px) {
+            .nav-indicator {
+                display: none;
+            }
+            .hamburger-btn {
+                display: flex;
+            }
+        }
+        @media (min-width: 801px) {
+            .mobile-menu, .mobile-overlay-bg {
+                display: none;
+            }
+        }
+        @media (max-width: 600px) {
+            .panel-header h2 {
+                font-size: 1.7rem;
+            }
+            .big-number {
+                font-size: 2.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="progress-bar"></div>
+    <header class="site-header">
+        <div class="logo">
+            <i class="fas fa-futbol"></i>
+            <span>FUTPREV</span>
+        </div>
+        <!-- desktop menu (indicador numérico) -->
+        <ul class="nav-indicator" id="nav-dots">
+            <li data-index="0" class="active">01</li>
+            <li data-index="1">02</li>
+            <li data-index="2">03</li>
+            <li data-index="3">04</li>
+            <li data-index="4">05</li>
+            <li data-index="5">06</li>
+        </ul>
+
+        <!-- botão hamburger (mobile) -->
+        <button class="hamburger-btn" id="hamburgerBtn" aria-label="Menu">
+            <i class="fas fa-bars"></i>
+        </button>
+    </header>
+
+    <!-- overlay escuro para mobile -->
+    <div class="mobile-overlay-bg" id="mobileOverlay"></div>
+
+    <!-- menu mobile com efeito slide -->
+    <div class="mobile-menu" id="mobileMenu">
+        <div class="mobile-menu-header">
+            <span>FUTPREV</span>
+            <button class="close-btn" id="closeMenuBtn"><i class="fas fa-times"></i></button>
+        </div>
+        <ul class="mobile-nav-list" id="mobileNavList">
+            <li data-index="0" class="active"><i class="fas fa-shield-alt"></i> 01 · Contexto</li>
+            <li data-index="1"><i class="fas fa-layer-group"></i> 02 · Plano CD</li>
+            <li data-index="2"><i class="fas fa-star"></i> 03 · Aposent. especial</li>
+            <li data-index="3"><i class="fas fa-heartbeat"></i> 04 · Lesões</li>
+            <li data-index="4"><i class="fas fa-chart-line"></i> 05 · Mercado</li>
+            <li data-index="5"><i class="fas fa-chart-pie"></i> 06 · Pirâmide</li>
+        </ul>
+    </div>
+
+    <main>
+        <!-- BLOCO 1 - INTRO + IMAGEM -->
+        <section class="section-panel revealed" id="panel0">
+            <div class="panel-header">
+                <i class="fas fa-shield-alt"></i>
+                <h2>Por que FUTPREV? <small>jogador não se aposenta</small></h2>
+            </div>
+            <div class="card-grid">
+                <div class="stat-card">
+                    <div class="big-number">35</div>
+                    <div class="stat-label">anos exigidos pelo INSS</div>
+                    <p style="margin-top:1rem; color:#1c4f6c;">Jogador de futebol dificilmente completa esse tempo. Carreira curta, contratos sazonais.</p>
+                </div>
+                <div class="stat-card">
+                    <div class="big-number">28k+</div>
+                    <div class="stat-label">beneficiados inicialmente</div>
+                    <p style="margin-top:1rem; color:#1c4f6c;">Mais de vinte e oito mil jogadores de todo o país serão alcançados pelo plano.</p>
+                </div>
+                <div class="image-card">
+                    <img src="https://images.unsplash.com/photo-1517466787929-bc90951d0974?q=80&w=500&auto=format" alt="Jogador sentado no gramado">
+                    <div class="image-caption">
+                        <i class="fas fa-futbol" style="color:#018786;"></i> Carreira curta, incertezas
+                    </div>
+                </div>
+            </div>
+            <div class="data-highlight">
+                <i class="fas fa-quote-left" style="color:#018786; opacity:0.5; margin-right:0.5rem;"></i> 
+                “Os poucos que ganham toneladas de dinheiro não precisam. O problema é a maioria que ganha pouco e não tem emprego fixo.”
+            </div>
+        </section>
+
+        <!-- BLOCO 2 - ESTRUTURA / CD + IMAGEM -->
+        <section class="section-panel" id="panel1">
+            <div class="panel-header">
+                <i class="fas fa-layer-group"></i>
+                <h2>Plano CD & Previdência Associativa</h2>
+            </div>
+            <div class="card-grid">
+                <div class="info-card">
+                    <i class="fas fa-calculator" style="font-size:2.2rem; color:#0f4c6b;"></i>
+                    <h3 style="margin:1rem 0 0.5rem;">Contribuição Definida</h3>
+                    <p>FUTPREV estruturado na modalidade CD. Cada jogador constrói sua reserva.</p>
+                </div>
+                <div class="info-card">
+                    <i class="fas fa-handshake" style="font-size:2.2rem; color:#0f4c6b;"></i>
+                    <h3 style="margin:1rem 0 0.5rem;">Vínculo associativo</h3>
+                    <p>Lei Complementar 109/2001 democratizou o acesso. Mais de 200 mil participantes em fundos associativos.</p>
+                </div>
+                <div class="image-card">
+                    <img src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?q=80&w=500&auto=format" alt="Time em campo">
+                    <div class="image-caption">
+                        <i class="fas fa-id-card"></i> Adesão via federação estadual
+                    </div>
+                </div>
+            </div>
+            <p style="margin-top:1.5rem; background: #e1f0f5; padding:1rem 2rem; border-radius: 60px;"><strong>Benefícios:</strong> aposentadoria por contribuição, invalidez e pensão por morte.</p>
+        </section>
+
+        <!-- BLOCO 3 - APOSENTADORIA ESPECIAL + IMAGEM -->
+        <section class="section-panel" id="panel2">
+            <div class="panel-header">
+                <i class="fas fa-star"></i>
+                <h2>Aposentadoria especial <small>proposta em tramitação</small></h2>
+            </div>
+            <div class="card-grid">
+                <div class="stat-card">
+                    <span class="gradient-badge">20 anos de contribuição</span>
+                    <p style="margin:1.5rem 0;">Atividade de alto rendimento, condições especiais que prejudicam a integridade física. Base legal: art. 57 da Lei 8.213/91.</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-file-signature" style="font-size:2.2rem;"></i>
+                    <h3 style="margin:1rem 0;">Comprovação</h3>
+                    <ul class="chip-list">
+                        <li><i class="fas fa-check-circle"></i> CTPS do atleta profissional</li>
+                        <li><i class="fas fa-check-circle"></i> Certidão da federação / CBF</li>
+                        <li><i class="fas fa-check-circle"></i> Contrato registrado no CND/CSD</li>
+                    </ul>
+                </div>
+                <div class="image-card">
+                    <img src="https://images.unsplash.com/photo-1450101499163-c8848c66ca85?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Documento e caneta">
+                    <div class="image-caption">
+                        <i class="fas fa-file-contract"></i> Contrato de atleta profissional
+                    </div>
+                </div>
+            </div>
+            <div class="table-responsive" style="margin-top:2rem;">
+                <table>
+                    <tr><th>Documento</th><th>Exigências</th></tr>
+                    <tr><td>Carteira de Atleta</td><td>Registro em CND/CSD/CRD, datas, remuneração</td></tr>
+                    <tr><td>Contrato</td><td>Período de atividade e remuneração, registrado</td></tr>
+                    <tr><td>Certidão</td><td>Emitida por federação/CBF com dados completos</td></tr>
+                </table>
+            </div>
+        </section>
+
+        <!-- BLOCO 4 - LESÕES + IMAGENS FORTES -->
+        <section class="section-panel" id="panel3">
+            <div class="panel-header">
+                <i class="fas fa-heartbeat"></i>
+                <h2>Impacto das lesões</h2>
+            </div>
+            <div class="card-grid">
+                <div class="stat-card">
+                    <div class="big-number">39,2%</div>
+                    <div class="stat-label">lesões musculares</div>
+                    <p>Estudo Unifesp: apenas 24,1% são por choque. A maioria (72,2%) ocorre em membros inferiores.</p>
+                </div>
+                <div class="stat-card">
+                    <div class="big-number">71%</div>
+                    <div class="stat-label">lesões sem falta</div>
+                    <p>Na Copa de 1994, 71% das lesões aconteceram em lances sem contato — culpa da competitividade.</p>
+                </div>
+                <div class="image-card">
+                    <img src="https://images.unsplash.com/photo-1553778263-73a83bab9b0c?q=80&w=2071&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Jogador com dor muscular">
+                    <div class="image-caption">
+                        <i class="fas fa-bolt"></i> Movimentos explosivos
+                    </div>
+                </div>
+            </div>
+            <div class="dual-image">
+                <img class="mini-img" src="https://images.unsplash.com/photo-1606925797300-0b35e9d1794e?q=80&w=2081&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Jogador no chão">
+                <img class="mini-img" src="https://images.unsplash.com/photo-1587329310686-91414b8e3cb7?q=80&w=2071&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Atleta sendo atendido">
+            </div>
+        </section>
+
+        <!-- BLOCO 5 - SALÁRIOS E MERCADO + IMAGEM GRÁFICA -->
+        <section class="section-panel" id="panel4">
+            <div class="panel-header">
+                <i class="fas fa-chart-line"></i>
+                <h2>Mercado & Remuneração 2023</h2>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 2rem; align-items: start;">
+                <div style="flex: 2; min-width: 300px;">
+                    <div class="stat-card" style="margin-bottom:1rem;">
+                        <span class="gradient-badge">média Brasil</span>
+                        <div style="font-size:3rem; font-weight:700; color:#083e55;">R$ 7.833</div>
+                        <div>piso salarial médio (44h) · teto R$ 28.249,96</div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="gradient-badge">perfil típico</span>
+                        <ul class="chip-list">
+                            <li><i class="fas fa-male"></i> 22 anos, ensino médio, sexo masculino</li>
+                            <li><i class="fas fa-building"></i> Clubes sociais/esportivos</li>
+                            <li><i class="fas fa-city"></i> São Paulo (maior demanda)</li>
+                        </ul>
+                    </div>
+                </div>
+                <div style="flex: 3; min-width: 320px;">
+                    <div class="image-card" style="padding:0;">
+                        <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Gráficos e números">
+                        <div class="image-caption">
+                            <i class="fas fa-chart-bar"></i> Dados CAGED/eSocial · 12.503 salários
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- mini tabela visual -->
+            <div style="margin-top:2rem;" class="table-responsive">
+                <table>
+                    <tr><th>Cidade</th><th>Média (R$)</th><th>Jornada</th></tr>
+                    <tr><td>São Paulo, SP</td><td>8.540</td><td>44h</td></tr>
+                    <tr><td>Rio de Janeiro, RJ</td><td>9.499</td><td>42h</td></tr>
+                    <tr><td>Curitiba, PR</td><td>18.249</td><td>44h</td></tr>
+                    <tr><td>Brasília, DF</td><td>1.321</td><td>44h</td></tr>
+                    <tr><td>Salvador, BA</td><td>11.716</td><td>42h</td></tr>
+                </table>
+            </div>
+
+            <!-- cards de nível com ícones -->
+            <div style="margin-top:2.5rem; display: flex; flex-wrap: wrap; gap:1.5rem;">
+                <div class="info-card" style="flex:1;">
+                    <h4><i class="fas fa-level-up-alt"></i> Por nível</h4>
+                    <ul class="chip-list">
+                        <li>Nível I (até 4 anos): R$ 4.160</li>
+                        <li>Nível II (4-6 anos): R$ 4.789</li>
+                        <li>Nível III (+6 anos): R$ 7.190</li>
+                    </ul>
+                </div>
+                <div class="info-card" style="flex:1;">
+                    <h4><i class="fas fa-venus-mars"></i> Gênero</h4>
+                    <ul class="chip-list">
+                        <li><i class="fas fa-venus"></i> Mulheres (378): R$ 3.470</li>
+                        <li><i class="fas fa-mars"></i> Homens (11.215): R$ 4.365</li>
+                    </ul>
+                </div>
+                <div class="image-card" style="flex:1; padding:0;">
+                    <img src="https://images.unsplash.com/photo-1602674809970-89073c530b0a?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Jovem atleta">
+                </div>
+            </div>
+        </section>
+
+        <!-- BLOCO 6 - PIRÂMIDE / CONCLUSÃO + IMAGEM -->
+        <section class="section-panel" id="panel5">
+            <div class="panel-header">
+                <i class="fas fa-chart-pie"></i>
+                <h2>Pirâmide do futebol & Conclusão</h2>
+            </div>
+            <div class="card-grid">
+                <div class="stat-card">
+                    <div class="big-number">360.291</div>
+                    <div class="stat-label">total de atletas (amadores + profissionais)</div>
+                    <p>apenas 11,6 mil com contrato ativo (3,2%).</p>
+                </div>
+                <div class="stat-card">
+                    <div class="big-number">0,09%</div>
+                    <div class="stat-label">ganham acima de R$ 50 mil</div>
+                    <p>13 jogadores recebem mais de R$ 500 mil (0,003%).</p>
+                </div>
+                <div class="image-card">
+                    <img src="https://images.unsplash.com/photo-1529900748604-07564a03e7a6?q=80&w=500&auto=format" alt="Estádio vazio">
+                    <div class="image-caption">
+                        <i class="fas fa-hourglass-half"></i> Futuro incerto para a maioria
+                    </div>
+                </div>
+            </div>
+            <div class="data-highlight" style="margin-top:1.5rem;">
+                <p><strong>Conclusão do estudo:</strong> carreira curta, desgaste físico, salários baixos para a maioria. A aposentadoria especial (20 anos) é um caminho justo, somada ao FUTPREV — previdência complementar que corrige distorções. “O jogador precisa de respaldo para o futuro.”</p>
+                <p style="margin-top:1rem;"><i class="fas fa-gavel"></i> Lei Pelé, art. 45 obriga seguro de vida, mas não cobre aposentadoria. FUTPREV preenche essa lacuna.</p>
+            </div>
+            <div style="background:white; border-radius:2rem; padding:1.5rem; margin-top:1rem; display:flex; align-items:center; gap:1rem;">
+                <i class="fas fa-check-circle" style="font-size:2.5rem; color:#018786;"></i>
+                <span style="font-weight:700;">Justin Mello · material FUTPREV 2026</span>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <p><i class="fas fa-futbol"></i> FUTPREV — previdência complementar para jogadores de futebol</p>
+        <p style="margin-top:0.8rem; font-size:0.85rem;">House Business · plano CD · adesão via federação · aposentadoria especial (20 anos) em discussão</p>
+        <p style="margin-top:1.5rem;">dados extraídos de relatórios CAGED, EY, Unifesp, CBF · imagens: Unsplash</p>
+    </footer>
+
+    <script>
+        (function() {
+            const panels = document.querySelectorAll('.section-panel');
+            const navDots = document.querySelectorAll('#nav-dots li');
+            const mobileNavItems = document.querySelectorAll('#mobileNavList li');
+            const progressBar = document.getElementById('progress-bar');
+            
+            const hamburgerBtn = document.getElementById('hamburgerBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+            const mobileOverlay = document.getElementById('mobileOverlay');
+            const closeMenuBtn = document.getElementById('closeMenuBtn');
+
+            hamburgerBtn.addEventListener('click', () => {
+                mobileMenu.classList.add('open');
+                mobileOverlay.classList.add('show');
+                document.body.style.overflow = 'hidden';
+            });
+
+            function closeMobileMenu() {
+                mobileMenu.classList.remove('open');
+                mobileOverlay.classList.remove('show');
+                document.body.style.overflow = '';
+            }
+
+            closeMenuBtn.addEventListener('click', closeMobileMenu);
+            mobileOverlay.addEventListener('click', closeMobileMenu);
+
+            mobileNavItems.forEach(item => {
+                item.addEventListener('click', (e) => {
+                    const idx = item.getAttribute('data-index');
+                    if (idx !== null) {
+                        panels[idx].scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        closeMobileMenu();
+                        updateActive(parseInt(idx));
+                    }
+                });
+            });
+
+            navDots.forEach((dot, idx) => {
+                dot.addEventListener('click', () => {
+                    panels[idx].scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+            });
+
+            function updateActive(activeIndex) {
+                navDots.forEach((dot, i) => {
+                    if (i === activeIndex) dot.classList.add('active');
+                    else dot.classList.remove('active');
+                });
+                mobileNavItems.forEach((item, i) => {
+                    if (i === activeIndex) item.classList.add('active');
+                    else item.classList.remove('active');
+                });
+            }
+
+            function updateActivePanel() {
+                const scrollPosition = window.scrollY + 200;
+                let currentIndex = 0;
+                for (let i = 0; i < panels.length; i++) {
+                    const panel = panels[i];
+                    const panelTop = panel.offsetTop - 150;
+                    const panelBottom = panelTop + panel.offsetHeight;
+                    if (scrollPosition >= panelTop && scrollPosition < panelBottom) {
+                        currentIndex = i;
+                        break;
+                    } else if (i === panels.length - 1 && scrollPosition >= panelTop) {
+                        currentIndex = i;
+                    }
+                }
+                updateActive(currentIndex);
+
+                panels.forEach((panel) => {
+                    const rect = panel.getBoundingClientRect();
+                    const isVisible = rect.top < window.innerHeight - 120 && rect.bottom > 40;
+                    if (isVisible && !panel.classList.contains('revealed')) {
+                        panel.classList.add('revealed');
+                    }
+                });
+
+                const winScroll = document.documentElement.scrollTop;
+                const height = document.documentElement.scrollHeight - window.innerHeight;
+                const scrolled = (winScroll / height) * 100;
+                progressBar.style.width = scrolled + "%";
+            }
+
+            window.addEventListener('load', ()=>{
+                panels.forEach(p => p.classList.remove('revealed'));
+                updateActivePanel();
+            });
+            window.addEventListener('scroll', updateActivePanel);
+            window.addEventListener('resize', updateActivePanel);
+            updateActivePanel();
+
+            window.addEventListener('resize', function() {
+                if (window.innerWidth > 800) closeMobileMenu();
+            });
+        })();
+    </script>
+    <style>.section-panel { transition-delay: 0.1s; }</style>
+</body>
+</html>
